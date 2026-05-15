@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String   @id @default(uuid())
+  username String   @unique
+  password String
+  role     String   @default("ADMIN") // SUPERADMIN or ADMIN
+  createdAt DateTime @default(now())
+}
+
+model Movie {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  coverImage  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  episodes    Episode[]
+}
+
+model Episode {
+  id         String   @id @default(uuid())
+  movieId    String
+  partNumber Int
+  videoUrl   String
+  createdAt  DateTime @default(now())
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  
+  @@unique([movieId, partNumber])
+}
